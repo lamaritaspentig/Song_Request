@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Lagu sobat spentig & QRIS Saweran</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white">
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-pink-500/20">
+                    <i class="fa-solid fa-compact-disc animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg text-white leading-tight">Request Lagu sobat spentig</h1>
+                    <p class="text-[11px] text-slate-400">Putar Lagu Favorit & Saweran QRIS</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <!-- Sync Status Badge -->
+                <div id="syncStatusBadge" class="hidden items-center space-x-1.5 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-300">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="syncText">Sync Active</span>
+                </div>
+
+                <!-- Daily Quota Badge -->
+                <div class="flex items-center space-x-1 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-800/60 text-xs font-semibold text-purple-300">
+                    <i class="fa-solid fa-list-check text-purple-400"></i>
+                    <span id="headerQuotaBadge">0/5</span>
+                </div>
+
+                <!-- Admin Button -->
+                <button onclick="toggleAdminPanel()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-user-gear text-pink-400"></i>
+                    <span class="hidden sm:inline">Panel DJ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT COLUMN: Form Request & Leaderboard -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- FORM CARD -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-bold text-sm text-white flex items-center gap-2">
+                        <i class="fa-solid fa-music text-pink-400"></i>
+                        Form Request Lagu
+                    </h2>
+                    <span id="formQuotaBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        Sisa Kuota: 5 Lagu
+                    </span>
+                </div>
+
+                <form id="songRequestForm" onsubmit="handleFormSubmit(event)" class="space-y-3.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nama Pemohon *</label>
+                            <input type="text" id="inputName" required placeholder="Contoh: Rian" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Kelas SMP *</label>
+                            <input type="text" id="inputClass" required placeholder="Contoh: VIII-5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-pink-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Judul Lagu *</label>
+                        <input type="text" id="inputSongTitle" required placeholder="Judul lagu pilihanmu" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-pink-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nama Penyanyi / Artis *</label>
+                        <input type="text" id="inputArtist" required placeholder="Nama band / musisi" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-pink-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nominal Saweran (Rp) *</label>
+                        <div class="grid grid-cols-3 gap-2 mb-2">
+                            <button type="button" onclick="selectTip(5000)" class="tip-btn border border-slate-800 bg-slate-950 hover:border-pink-500 py-1.5 rounded-xl text-xs font-semibold text-slate-300 transition">5.000</button>
+                            <button type="button" onclick="selectTip(10000)" class="tip-btn border border-pink-500 bg-pink-950/40 py-1.5 rounded-xl text-xs font-semibold text-pink-300 transition">10.000</button>
+                            <button type="button" onclick="selectTip(20000)" class="tip-btn border border-slate-800 bg-slate-950 hover:border-pink-500 py-1.5 rounded-xl text-xs font-semibold text-slate-300 transition">20.000</button>
+                        </div>
+                        <input type="number" id="inputTipAmount" min="1000" value="10000" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-amber-400 font-bold placeholder-slate-600 focus:outline-none focus:border-pink-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Pesan / Ucapan Titip Salam</label>
+                        <textarea id="inputMessage" rows="2" placeholder="Tuliskan pesan ucapan singkat..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-pink-500 resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" id="btnSubmitRequest" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-lg shadow-pink-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-qrcode"></i> Lanjut Pembayaran QRIS
+                    </button>
+                </form>
+            </div>
+
+            <!-- LEADERBOARD CARD -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <h3 class="font-bold text-xs text-slate-300 uppercase tracking-wider mb-3 flex items-center justify-between">
+                    <span><i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i> Top Saweran Hari Ini</span>
+                    <span class="text-[10px] text-slate-500">Terbanyak</span>
+                </h3>
+                <div id="leaderboardList" class="space-y-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Currently Playing Player & Queue -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- NOW PLAYING PLAYER CARD -->
+            <div class="bg-gradient-to-br from-slate-900 via-purple-950/40 to-slate-900 border border-purple-800/40 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-400 font-bold text-[11px] uppercase tracking-wide">
+                        <span class="w-2 h-2 rounded-full bg-pink-500 animate-ping"></span> Sedang Diputar
+                    </span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <h2 id="currentSongTitle" class="text-xl sm:text-2xl font-black text-white leading-tight">Belum Ada Lagu Diputar</h2>
+                        <p id="currentArtist" class="text-sm font-medium text-pink-300">Silakan isi form request lagu di samping</p>
+                        <p class="text-xs text-slate-400 pt-1">
+                            Request oleh: <strong id="currentRequester" class="text-slate-200">-</strong> • Saweran: <span id="currentAmount" class="text-amber-400 font-bold">Rp 0</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center min-w-[120px] self-stretch sm:self-auto flex flex-col justify-center">
+                        <span class="text-[10px] text-slate-400 font-medium">Sisa Waktu</span>
+                        <span id="timerDisplay" class="text-xl font-black text-pink-400 font-mono">03:00</span>
+                    </div>
+                </div>
+
+                <!-- Message Box -->
+                <div id="currentMessageContainer" class="mt-4 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-300 italic hidden">
+                    "<span id="currentMessage"></span>"
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-950 h-2 rounded-full mt-5 overflow-hidden border border-slate-800/80">
+                    <div id="timerProgressBar" class="bg-gradient-to-r from-pink-500 to-purple-500 h-full w-full transition-all duration-1000"></div>
+                </div>
+            </div>
+
+            <!-- QUEUE CARD -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-purple-400"></i>
+                        Antrean Lagu Selanjutnya
+                    </h3>
+                    <span id="queueCountBadge" class="text-xs text-slate-400 bg-slate-800 px-2.5 py-0.5 rounded-full font-medium">0 Lagu</span>
+                </div>
+
+                <div id="queueContainer" class="space-y-2.5 max-h-[360px] overflow-y-auto custom-scrollbar pr-1">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL 1: QRIS PAYMENT & PROOF UPLOAD -->
+    <div id="qrisModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl relative my-auto">
+            <button onclick="closeQrisModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">&times;</button>
+            
+            <div class="text-center space-y-1 mb-4">
+                <h3 class="font-bold text-base text-white">Scan QRIS Saweran</h3>
+                <p class="text-xs text-slate-400">Silakan scan dan upload bukti transfer resi Anda</p>
+            </div>
+
+            <!-- Summary Box -->
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1 mb-4">
+                <div class="flex justify-between text-slate-400"><span>Lagu:</span> <strong id="modalSongTitle" class="text-white">-</strong></div>
+                <div class="flex justify-between text-slate-400"><span>Pemohon:</span> <strong id="modalRequester" class="text-white">-</strong></div>
+                <div class="flex justify-between text-slate-400"><span>Nominal Saweran:</span> <strong id="modalAmount" class="text-amber-400 font-bold">-</strong></div>
+            </div>
+
+            <!-- QR Code Display -->
+            <div class="bg-white p-3 rounded-xl mx-auto w-44 h-44 flex items-center justify-center shadow-inner mb-4">
+                <img src="https://placehold.co/300x300/0f172a/ec4899?text=QRIS+SAWERAN" alt="QRIS Code" class="w-full h-full object-contain rounded-lg">
+            </div>
+
+            <!-- Upload Resi Section -->
+            <div class="space-y-2 mb-5">
+                <label class="block text-[11px] font-semibold text-slate-300">Upload Bukti Transfer (Resi / Screenshot) *</label>
+                
+                <div id="uploadPlaceholder" onclick="document.getElementById('inputProofFile').click()" class="border-2 border-dashed border-slate-700 hover:border-pink-500 bg-slate-950 p-4 rounded-xl text-center cursor-pointer transition">
+                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-pink-400 mb-1"></i>
+                    <p class="text-xs font-medium text-slate-300">Klik untuk pilih foto resi</p>
+                    <p class="text-[10px] text-slate-500">Maksimal 10MB (Otomatis dikompres)</p>
+                </div>
+
+                <div id="uploadPreviewContainer" class="hidden relative bg-slate-950 p-2 rounded-xl border border-slate-800 flex items-center gap-3">
+                    <img id="uploadPreviewImg" src="" class="w-12 h-12 rounded-lg object-cover border border-slate-700">
+                    <div class="min-w-0 flex-1">
+                        <p id="uploadFileName" class="text-xs font-semibold text-white truncate">resi_transfer.jpg</p>
+                        <p class="text-[10px] text-emerald-400">Siap diunggah & dikompres</p>
+                    </div>
+                    <button type="button" onclick="document.getElementById('inputProofFile').click()" class="text-xs text-pink-400 hover:underline px-2">Ganti</button>
+                </div>
+
+                <input type="file" id="inputProofFile" accept="image/*" onchange="handleProofSelect(event)" class="hidden">
+            </div>
+
+            <button onclick="confirmPaymentAndSubmit()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-circle"></i> Konfirmasi Sudah Bayar
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADMIN AUTH / LOGIN -->
+    <div id="adminAuthModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl relative">
+            <button onclick="closeAdminAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">&times;</button>
+            <div class="text-center space-y-2 mb-4">
+                <div class="w-10 h-10 rounded-full bg-pink-950/60 border border-pink-800/60 text-pink-400 flex items-center justify-center mx-auto text-lg">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="font-bold text-sm text-white">Login Panel DJ / Admin</h3>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+                <input type="password" id="inputAdminPassword" required placeholder="Masukkan Password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white text-center focus:outline-none focus:border-pink-500">
+                <button type="submit" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold py-2 rounded-xl text-xs transition">Masuk Panel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: ADMIN DASHBOARD PANEL -->
+    <div id="adminModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-5 shadow-2xl relative my-auto max-h-[90vh] flex flex-col">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-sliders text-pink-400"></i>
+                    <h3 class="font-bold text-sm text-white">Panel Kontrol DJ / Admin</h3>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnAdminPauseTimer" onclick="togglePauseTimer()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition flex items-center gap-1" title="Jeda / Lanjut Timer">
+                        <i class="fa-solid fa-pause text-pink-400"></i> Jeda
+                    </button>
+                    <button onclick="skipCurrentSong()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition flex items-center gap-1" title="Lagu Selanjutnya">
+                        <i class="fa-solid fa-forward-step text-pink-400"></i> Skip
+                    </button>
+                    <button onclick="lockAdminPanel()" class="text-xs text-slate-400 hover:text-red-400 px-2 py-1 rounded bg-slate-800"><i class="fa-solid fa-lock mr-1"></i>Kunci</button>
+                    <button onclick="document.getElementById('adminModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg">&times;</button>
+                </div>
+            </div>
+
+            <!-- Admin Stats Summary -->
+            <div class="grid grid-cols-3 gap-3 my-4">
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
+                    <span class="text-[10px] text-slate-400 block">Total Saweran</span>
+                    <strong id="adminStatTotalIncome" class="text-xs sm:text-sm font-bold text-amber-400">Rp 0</strong>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
+                    <span class="text-[10px] text-slate-400 block">Kuota Diputar</span>
+                    <strong id="adminStatQuota" class="text-xs sm:text-sm font-bold text-purple-400">0/5 Lagu</strong>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
+                    <span class="text-[10px] text-slate-400 block">Perlu Verifikasi</span>
+                    <strong id="adminStatPending" class="text-xs sm:text-sm font-bold text-pink-400">0 Request</strong>
+                </div>
+            </div>
+
+            <!-- Admin Tabs Navigation -->
+            <div class="flex border-b border-slate-800 text-xs font-medium mb-4">
+                <button id="adminTabBtnProof" onclick="switchAdminTab('proof')" class="px-3 py-2 text-pink-400 border-b-2 border-pink-500 font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-receipt"></i> Verifikasi Resi (<span id="badgePendingCount">0</span>)
+                </button>
+                <button id="adminTabBtnSettings" onclick="switchAdminTab('settings')" class="px-3 py-2 text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear"></i> Pengaturan
+                </button>
+                <button id="adminTabBtnQueue" onclick="switchAdminTab('queue')" class="px-3 py-2 text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i> Kelola Antrean
+                </button>
+            </div>
+
+            <!-- Admin Tab Content Body -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-4">
+                
+                <!-- TAB 1: PROOF VERIFICATION -->
+                <div id="adminTabProofContent" class="space-y-3">
+                    <div id="adminProofListContainer" class="space-y-2">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- TAB 2: SETTINGS -->
+                <div id="adminTabSettingsContent" class="space-y-4 hidden text-xs">
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-slate-200">Kuota & Timer Lagu</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Batas Kuota Lagu Harian</label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="settingDailyLimit" value="5" min="1" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                                    <button onclick="saveDailyLimitSetting()" class="bg-pink-600 hover:bg-pink-500 text-white font-bold px-3 py-1.5 rounded-lg">Simpan</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Maksimal Durasi / Lagu (Detik)</label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="settingMaxDuration" value="180" min="30" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                                    <button onclick="saveMaxDurationSetting()" class="bg-pink-600 hover:bg-pink-500 text-white font-bold px-3 py-1.5 rounded-lg">Simpan</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="resetDailyCounter()" class="text-[11px] text-amber-400 hover:underline"><i class="fa-solid fa-rotate-left mr-1"></i>Reset Counter Lagu Diputar Hari Ini</button>
+                    </div>
+
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-slate-200">Keamanan Admin</h4>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Ubah Password Admin</label>
+                            <div class="flex gap-2">
+                                <input type="password" id="settingAdminPassword" placeholder="Password Baru" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                                <button onclick="savePasswordSetting()" class="bg-pink-600 hover:bg-pink-500 text-white font-bold px-3 py-1.5 rounded-lg">Simpan</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="exportToCSV()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-lg font-bold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-csv text-emerald-400"></i> Export Rekap Saweran (CSV)
+                    </button>
+                </div>
+
+                <!-- TAB 3: QUEUE MANAGEMENT -->
+                <div id="adminTabQueueContent" class="space-y-3 hidden">
+                    <div id="adminQueueListContainer" class="space-y-2">
+                        <!-- Populated dynamically -->
+                    </div>
+                    <button onclick="clearAllQueue()" class="w-full bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-800/60 py-2 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Bersihkan Seluruh Antrean
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: PROOF VIEWER -->
+    <div id="proofViewerModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-4 shadow-2xl relative text-center">
+            <button onclick="closeProofViewerModal()" class="absolute top-3 right-3 text-slate-400 hover:text-white text-lg">&times;</button>
+            <h4 id="viewProofMeta" class="font-bold text-xs text-white mb-3">Bukti Transfer</h4>
+            <div class="max-h-[70vh] overflow-hidden rounded-xl bg-slate-950 border border-slate-800 mb-3 flex items-center justify-center">
+                <img id="viewProofImage" src="" alt="Bukti Transfer" class="max-h-[65vh] w-auto object-contain">
+            </div>
+            <button onclick="closeProofViewerModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-xl text-xs font-bold">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        /* STATE MANAGEMENT & CONFIGURATION */
+        const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby_SwgamQ2r9TuT7j4VUvDei1sApUKQS8oTTcUE1mNCCZ3zZ58BEEBKLDyW4Yah_sh9jA/exec";
+
+        let queue = [];
+
+        let currentSong = null;
+
+        let dailyLimit = 5;
+        let playedToday = 0;
+        let maxPlaybackDuration = 180;
+        let currentRemainingSeconds = 180;
+        let isTimerPaused = false;
+        let timerInterval = null;
+        let syncInterval = null;
+
+        let googleSheetsWebhookUrl = localStorage.getItem('qris_gs_webhook') || DEFAULT_WEBHOOK_URL;
+        let adminPassword = localStorage.getItem('qris_admin_pass') || 'admin123';
+        let isAdminAuthenticated = false;
+
+        let pendingRequestData = null;
+        let currentUploadedProof = null;
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/90 border-emerald-500 text-emerald-200',
+                error: 'bg-red-950/90 border-red-500 text-red-200',
+                info: 'bg-slate-900/90 border-pink-500 text-slate-200'
+            };
+
+            toast.className = `p-3 rounded-xl border text-xs shadow-xl backdrop-blur transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto flex items-center justify-between ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span><button onclick="this.parentElement.remove()" class="ml-2 text-slate-400 hover:text-white">&times;</button>`;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function updateSyncStatusUI(isSuccess, message) {
+            const badge = document.getElementById('syncStatusBadge');
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncText');
+            if (!badge || !dot || !text) return;
+
+            if (isSuccess && googleSheetsWebhookUrl && !googleSheetsWebhookUrl.includes("YOUR_DEPLOYED_WEBHOOK_URL")) {
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                text.innerText = message || 'Terhubung ke Sheet';
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+        }
+
+        function updateQuotaUI() {
+            const approvedCount = queue.filter(q => q.status === 'approved').length;
+            const remaining = Math.max(0, dailyLimit - (playedToday + approvedCount));
+
+            const headerBadge = document.getElementById('headerQuotaBadge');
+            const formBadge = document.getElementById('formQuotaBadge');
+            const btnSubmit = document.getElementById('btnSubmitRequest');
+
+            if (headerBadge) headerBadge.innerText = `${playedToday + approvedCount}/${dailyLimit}`;
+
+            if (formBadge) {
+                if (remaining > 0) {
+                    formBadge.innerText = `Sisa Kuota: ${remaining} Lagu`;
+                    formBadge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                } else {
+                    formBadge.innerText = "Kuota Hari Ini Penuh";
+                    formBadge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20";
+                }
+            }
+
+            if (btnSubmit) {
+                btnSubmit.disabled = remaining <= 0;
+                if (remaining <= 0) {
+                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function renderCurrentSong() {
+            const titleEl = document.getElementById('currentSongTitle');
+            const artistEl = document.getElementById('currentArtist');
+            const requesterEl = document.getElementById('currentRequester');
+            const amountEl = document.getElementById('currentAmount');
+            const msgEl = document.getElementById('currentMessage');
+            const msgContainer = document.getElementById('currentMessageContainer');
+
+            if (!currentSong) {
+                if (titleEl) titleEl.innerText = "Tidak Ada Lagu Diputar";
+                if (artistEl) artistEl.innerText = "Silakan request lagu baru";
+                if (requesterEl) requesterEl.innerText = "-";
+                if (amountEl) amountEl.innerText = "Rp 0";
+                if (msgContainer) msgContainer.classList.add('hidden');
+                return;
+            }
+
+            if (titleEl) titleEl.innerText = currentSong.songTitle || 'Tanpa Judul';
+            if (artistEl) artistEl.innerText = currentSong.artist || 'Unknown Artist';
+            if (requesterEl) requesterEl.innerText = `${currentSong.name || 'Anonim'} (${currentSong.userClass || 'SMP'})`;
+            if (amountEl) amountEl.innerText = `Rp ${Number(currentSong.amount || 0).toLocaleString('id-ID')}`;
+
+            if (msgContainer && msgEl) {
+                if (currentSong.message) {
+                    msgEl.innerText = currentSong.message;
+                    msgContainer.classList.remove('hidden');
+                } else {
+                    msgContainer.classList.add('hidden');
+                }
+            }
+        }
+
+        function renderQueue() {
+            const container = document.getElementById('queueContainer');
+            const badge = document.getElementById('queueCountBadge');
+            if (!container) return;
+
+            const activeQueue = queue.filter(q => q.status === 'approved');
+            if (badge) badge.innerText = `${activeQueue.length} Lagu`;
+
+            if (activeQueue.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500 text-xs">
+                        <i class="fa-solid fa-music text-2xl mb-2 opacity-50 block"></i>
+                        Belum ada antrean lagu saat ini.
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = activeQueue.map((item, index) => `
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3 hover:border-slate-700 transition">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-purple-950 text-purple-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
+                            ${index + 1}
+                        </span>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-xs text-white truncate">${escapeHtml(item.songTitle)}</h4>
+                            <p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.artist)} • <span class="text-pink-400">${escapeHtml(item.name)} (${escapeHtml(item.userClass)})</span></p>
+                        </div>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <span class="text-xs font-bold text-amber-400 block">Rp ${Number(item.amount).toLocaleString('id-ID')}</span>
+                        <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">Siap Diputar</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboardList');
+            if (!container) return;
+
+            const totals = {};
+            queue.concat(currentSong ? [currentSong] : []).forEach(item => {
+                if (!item || !item.name) return;
+                const key = `${item.name} (${item.userClass || 'SMP'})`;
+                totals[key] = (totals[key] || 0) + Number(item.amount || 0);
+            });
+
+            const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+            if (sorted.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Belum ada data saweran.</p>`;
+                return;
+            }
+
+            const icons = ['fa-crown text-amber-400', 'fa-medal text-slate-300', 'fa-award text-amber-600'];
+
+            container.innerHTML = sorted.map(([name, total], i) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-950/50 border border-slate-800/80 text-xs">
+                    <div class="flex items-center space-x-2 truncate">
+                        <i class="fa-solid ${icons[i] || 'fa-star text-slate-600'}"></i>
+                        <span class="font-medium text-slate-200 truncate">${escapeHtml(name)}</span>
+                    </div>
+                    <span class="font-bold text-amber-400 flex-shrink-0">Rp ${total.toLocaleString('id-ID')}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminPanel() {
+            const statIncome = document.getElementById('adminStatTotalIncome');
+            const statQuota = document.getElementById('adminStatQuota');
+            const statPending = document.getElementById('adminStatPending');
+            const badgePending = document.getElementById('badgePendingCount');
+
+            const pendingItems = queue.filter(q => q.status === 'pending');
+            const approvedCount = queue.filter(q => q.status === 'approved').length;
+            const totalIncome = queue.concat(currentSong ? [currentSong] : []).reduce((acc, curr) => acc + Number(curr ? curr.amount : 0), 0);
+
+            if (statIncome) statIncome.innerText = `Rp ${totalIncome.toLocaleString('id-ID')}`;
+            if (statQuota) statQuota.innerText = `${playedToday + approvedCount}/${dailyLimit} Lagu`;
+            if (statPending) statPending.innerText = `${pendingItems.length} Request`;
+            if (badgePending) badgePending.innerText = pendingItems.length;
+
+            const proofContainer = document.getElementById('adminProofListContainer');
+            if (proofContainer) {
+                if (pendingItems.length === 0) {
+                    proofContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Tidak ada resi pembayaran yang perlu diverifikasi.</p>`;
+                } else {
+                    proofContainer.innerHTML = pendingItems.map(item => `
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                            <div>
+                                <h5 class="font-bold text-white">${escapeHtml(item.songTitle)} <span class="text-slate-400 font-normal">by ${escapeHtml(item.artist)}</span></h5>
+                                <p class="text-slate-400 text-[11px]">${escapeHtml(item.name)} (${escapeHtml(item.userClass)}) • Saweran: <strong class="text-amber-400">Rp ${Number(item.amount).toLocaleString('id-ID')}</strong></p>
+                                ${item.message ? `<p class="text-[11px] text-pink-400 italic mt-0.5">"${escapeHtml(item.message)}"</p>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2 self-end sm:self-center">
+                                ${item.proofUrl ? `
+                                    <button onclick="viewProof('${escapeHtml(item.proofUrl)}', '${escapeHtml(item.songTitle)}')" class="px-2.5 py-1 rounded-lg bg-indigo-950 text-indigo-300 border border-indigo-800 text-[11px] font-medium hover:bg-indigo-900">
+                                        <i class="fa-solid fa-image mr-1"></i> Bukti
+                                    </button>` : ''}
+                                <button onclick="approveRequest('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">Setujui</button>
+                                <button onclick="rejectRequest('${item.id}')" class="px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-900 text-red-300 border border-red-800 text-[11px]">Tolak</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const queueListContainer = document.getElementById('adminQueueListContainer');
+            if (queueListContainer) {
+                const activeQueue = queue.filter(q => q.status === 'approved');
+                if (activeQueue.length === 0) {
+                    queueListContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Antrean lagu kosong.</p>`;
+                } else {
+                    queueListContainer.innerHTML = activeQueue.map(item => `
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                            <div>
+                                <h5 class="font-bold text-white">${escapeHtml(item.songTitle)}</h5>
+                                <p class="text-[11px] text-slate-400">${escapeHtml(item.artist)} • ${escapeHtml(item.name)} (${escapeHtml(item.userClass)})</p>
+                            </div>
+                            <button onclick="removeFromQueue('${item.id}')" class="px-2 py-1 rounded-lg bg-red-950 hover:bg-red-900 text-red-300 border border-red-800 text-[11px]">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        function startPlaybackTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            currentRemainingSeconds = maxPlaybackDuration;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                if (!isTimerPaused && currentRemainingSeconds > 0) {
+                    currentRemainingSeconds--;
+                    updateTimerDisplay();
+                    if (currentRemainingSeconds <= 0) {
+                        skipCurrentSong();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(currentRemainingSeconds / 60);
+            const secs = currentRemainingSeconds % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            const display = document.getElementById('timerDisplay');
+            const bar = document.getElementById('timerProgressBar');
+
+            if (display) display.innerText = formatted;
+            if (bar) {
+                const percentage = (currentRemainingSeconds / maxPlaybackDuration) * 100;
+                bar.style.width = `${percentage}%`;
+            }
+        }
+
+        function togglePauseTimer() {
+            isTimerPaused = !isTimerPaused;
+            const btn = document.getElementById('btnPauseTimer');
+            const adminBtn = document.getElementById('btnAdminPauseTimer');
+            if (btn) {
+                btn.innerHTML = isTimerPaused ? '<i class="fa-solid fa-play text-emerald-400"></i>' : '<i class="fa-solid fa-pause"></i>';
+            }
+            if (adminBtn) {
+                adminBtn.innerHTML = isTimerPaused ? '<i class="fa-solid fa-play text-emerald-400 mr-1"></i> Lanjut' : '<i class="fa-solid fa-pause text-pink-400 mr-1"></i> Jeda';
+            }
+            showToast(isTimerPaused ? "Timer lagu dijeda" : "Timer dilanjutkan", "info");
+        }
+
+        function skipCurrentSong() {
+            if (currentSong && currentSong.id) {
+                // Update status of played song in Google Sheets
+                postToGoogleSheets({ action: "UPDATE_STATUS", id: currentSong.id, status: "played" });
+            }
+
+            const approvedItems = queue.filter(q => q.status === 'approved');
+            if (approvedItems.length > 0) {
+                const nextSong = approvedItems[0];
+                currentSong = nextSong;
+                queue = queue.filter(q => String(q.id) !== String(nextSong.id));
+                playedToday++;
+            } else {
+                currentSong = null;
+            }
+
+            renderCurrentSong();
+            renderQueue();
+            renderLeaderboard();
+            updateQuotaUI();
+            if (isAdminAuthenticated) renderAdminPanel();
+            startPlaybackTimer();
+
+            postToGoogleSheets({
+                action: "UPDATE_SETTINGS",
+                settings: { 
+                    playedToday: playedToday,
+                    currentSongId: currentSong ? currentSong.id : "" 
+                }
+            });
+
+            showToast("Memutar lagu selanjutnya dalam antrean", "info");
+        }
+
+        function selectTip(amount) {
+            const input = document.getElementById('inputTipAmount');
+            if (input) input.value = amount;
+            document.querySelectorAll('.tip-btn').forEach(btn => {
+                if (btn.innerText.includes(amount.toLocaleString('id-ID'))) {
+                    btn.classList.add('border-pink-500', 'bg-pink-950/40', 'text-pink-300');
+                    btn.classList.remove('bg-slate-950', 'border-slate-800', 'text-slate-300');
+                } else {
+                    btn.classList.remove('border-pink-500', 'bg-pink-950/40', 'text-pink-300');
+                    btn.classList.add('bg-slate-950', 'border-slate-800', 'text-slate-300');
+                }
+            });
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const approvedCount = queue.filter(q => q.status === 'approved').length;
+            if (playedToday + approvedCount >= dailyLimit) {
+                showToast("Kuota request lagu hari ini sudah habis!", "error");
+                return;
+            }
+
+            const name = document.getElementById('inputName').value.trim();
+            const userClass = document.getElementById('inputClass').value.trim();
+            const songTitle = document.getElementById('inputSongTitle').value.trim();
+            const artist = document.getElementById('inputArtist').value.trim();
+            const amount = parseInt(document.getElementById('inputTipAmount').value) || 0;
+            const message = document.getElementById('inputMessage').value.trim();
+
+            if (!name || !userClass || !songTitle || !artist || amount < 1000) {
+                showToast("Harap isi seluruh field wajib dengan benar!", "error");
+                return;
+            }
+
+            pendingRequestData = {
+                id: String(Date.now()),
+                name,
+                userClass,
+                songTitle,
+                artist,
+                amount,
+                message,
+                timestamp: new Date().toLocaleTimeString('id-ID'),
+                status: 'pending'
+            };
+
+            document.getElementById('modalSongTitle').innerText = songTitle;
+            document.getElementById('modalRequester').innerText = `${name} (${userClass})`;
+            document.getElementById('modalAmount').innerText = `Rp ${amount.toLocaleString('id-ID')}`;
+
+            currentUploadedProof = null;
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('uploadPreviewContainer').classList.add('hidden');
+            document.getElementById('inputProofFile').value = '';
+
+            document.getElementById('qrisModal').classList.remove('hidden');
+        }
+
+        function handleProofSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 10 * 1024 * 1024) {
+                showToast("Ukuran file terlalu besar! Maksimal 10MB.", "error");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 600;
+                    const MAX_HEIGHT = 600;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    currentUploadedProof = canvas.toDataURL('image/jpeg', 0.7);
+
+                    document.getElementById('uploadPreviewImg').src = currentUploadedProof;
+                    document.getElementById('uploadFileName').innerText = file.name;
+                    document.getElementById('uploadPlaceholder').classList.add('hidden');
+                    document.getElementById('uploadPreviewContainer').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function closeQrisModal() {
+            document.getElementById('qrisModal').classList.add('hidden');
+        }
+
+        function confirmPaymentAndSubmit() {
+            if (!currentUploadedProof) {
+                showToast("Harap unggah gambar resi bukti transfer terlebih dahulu!", "error");
+                return;
+            }
+
+            if (!pendingRequestData) return;
+
+            const newRequest = {
+                ...pendingRequestData,
+                proofUrl: currentUploadedProof
+            };
+
+            queue.push(newRequest);
+            closeQrisModal();
+
+            document.getElementById('songRequestForm').reset();
+            selectTip(10000);
+
+            renderQueue();
+            renderLeaderboard();
+            updateQuotaUI();
+            if (isAdminAuthenticated) renderAdminPanel();
+
+            postToGoogleSheets({
+                action: "CREATE_REQUEST",
+                ...newRequest
+            });
+
+            showToast("Request lagu & bukti bayar berhasil dikirim! Menunggu konfirmasi admin.", "success");
+        }
+
+        function viewProof(proofUrl, title) {
+            const img = document.getElementById('viewProofImage');
+            const meta = document.getElementById('viewProofMeta');
+            if (img) img.src = proofUrl || '';
+            if (meta) meta.innerText = title || 'Bukti Transfer';
+            document.getElementById('proofViewerModal').classList.remove('hidden');
+        }
+
+        function closeProofViewerModal() {
+            document.getElementById('proofViewerModal').classList.add('hidden');
+        }
+
+        function toggleAdminPanel() {
+            if (!isAdminAuthenticated) {
+                document.getElementById('adminAuthModal').classList.remove('hidden');
+            } else {
+                renderAdminPanel();
+                document.getElementById('adminModal').classList.remove('hidden');
+            }
+        }
+
+        function closeAdminAuthModal() {
+            document.getElementById('adminAuthModal').classList.add('hidden');
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const inputPass = document.getElementById('inputAdminPassword').value;
+            if (inputPass === adminPassword) {
+                isAdminAuthenticated = true;
+                closeAdminAuthModal();
+                renderAdminPanel();
+                document.getElementById('adminModal').classList.remove('hidden');
+                showToast("Berhasil masuk ke Panel Admin", "success");
+            } else {
+                showToast("Password admin salah!", "error");
+            }
+        }
+
+        function lockAdminPanel() {
+            isAdminAuthenticated = false;
+            document.getElementById('adminModal').classList.add('hidden');
+            showToast("Panel Admin dikunci", "info");
+        }
+
+        function switchAdminTab(tabName) {
+            const tabs = ['proof', 'settings', 'queue'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`adminTabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                const content = document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}Content`);
+                if (btn && content) {
+                    if (t === tabName) {
+                        btn.className = "px-3 py-2 text-pink-400 border-b-2 border-pink-500 font-bold transition flex items-center gap-1.5";
+                        content.classList.remove('hidden');
+                    } else {
+                        btn.className = "px-3 py-2 text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition flex items-center gap-1.5";
+                        content.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        function approveRequest(id) {
+            const item = queue.find(q => String(q.id) === String(id));
+            if (item) {
+                item.status = 'approved';
+                renderQueue();
+                renderLeaderboard();
+                updateQuotaUI();
+                renderAdminPanel();
+                postToGoogleSheets({ action: "UPDATE_STATUS", id: id, status: "approved" });
+                showToast("Request disetujui & masuk antrean!", "success");
+            }
+        }
+
+        function rejectRequest(id) {
+            queue = queue.filter(q => String(q.id) !== String(id));
+            renderQueue();
+            renderLeaderboard();
+            updateQuotaUI();
+            renderAdminPanel();
+            postToGoogleSheets({ action: "UPDATE_STATUS", id: id, status: "rejected" });
+            showToast("Request ditolak", "info");
+        }
+
+        function removeFromQueue(id) {
+            queue = queue.filter(q => String(q.id) !== String(id));
+            renderQueue();
+            renderLeaderboard();
+            updateQuotaUI();
+            renderAdminPanel();
+            postToGoogleSheets({ action: "UPDATE_STATUS", id: id, status: "deleted" });
+            showToast("Lagu dihapus dari antrean", "info");
+        }
+
+        function clearAllQueue() {
+            queue = [];
+            renderQueue();
+            renderLeaderboard();
+            updateQuotaUI();
+            renderAdminPanel();
+            postToGoogleSheets({ action: "CLEAR_QUEUE" });
+            showToast("Semua antrean berhasil dibersihkan", "success");
+        }
+
+        function saveDailyLimitSetting() {
+            const val = parseInt(document.getElementById('settingDailyLimit').value);
+            if (val && val >= 1) {
+                dailyLimit = val;
+                postToGoogleSheets({ action: "UPDATE_SETTINGS", settings: { dailyLimit: dailyLimit } });
+                updateQuotaUI();
+                renderAdminPanel();
+                showToast(`Batas kuota harian diubah ke ${val} lagu`, "success");
+            }
+        }
+
+        function saveMaxDurationSetting() {
+            const val = parseInt(document.getElementById('settingMaxDuration').value);
+            if (val && val >= 30) {
+                maxPlaybackDuration = val;
+                postToGoogleSheets({ action: "UPDATE_SETTINGS", settings: { maxPlaybackDuration: maxPlaybackDuration } });
+                startPlaybackTimer();
+                showToast(`Batas waktu lagu diubah ke ${val} detik`, "success");
+            }
+        }
+
+        function savePasswordSetting() {
+            const val = document.getElementById('settingAdminPassword').value.trim();
+            if (val.length >= 4) {
+                adminPassword = val;
+                localStorage.setItem('qris_admin_pass', adminPassword);
+                postToGoogleSheets({ action: "UPDATE_SETTINGS", settings: { adminPassword: adminPassword } });
+                showToast("Password admin berhasil diubah!", "success");
+            } else {
+                showToast("Password minimal 4 karakter!", "error");
+            }
+        }
+
+        function saveWebhookSetting() {
+            const inputWebhook = document.getElementById('settingSheetsWebhook');
+            if (!inputWebhook) return;
+            const val = inputWebhook.value.trim();
+            googleSheetsWebhookUrl = val || DEFAULT_WEBHOOK_URL;
+            localStorage.setItem('qris_gs_webhook', googleSheetsWebhookUrl);
+            if (googleSheetsWebhookUrl && !googleSheetsWebhookUrl.includes("YOUR_DEPLOYED_WEBHOOK_URL")) {
+                updateSyncStatusUI(true, "Terhubung ke Sheet");
+                fetchSyncData();
+                showToast("URL Webhook disimpan! Sinkronisasi aktif.", "success");
+            } else {
+                updateSyncStatusUI(false);
+            }
+        }
+
+        function resetDailyCounter() {
+            playedToday = 0;
+            postToGoogleSheets({ action: "UPDATE_SETTINGS", settings: { playedToday: 0 } });
+            updateQuotaUI();
+            renderAdminPanel();
+            showToast("Counter kuota harian direset", "success");
+        }
+
+        function exportToCSV() {
+            let csv = "ID,Waktu,Judul Lagu,Artis,Nama,Kelas,Saweran,Pesan,Status\n";
+            queue.concat(currentSong ? [currentSong] : []).forEach(item => {
+                if (item) {
+                    csv += `"${item.id}","${item.timestamp || ''}","${item.songTitle}","${item.artist}","${item.name}","${item.userClass}","${item.amount}","${item.message || ''}","${item.status}"\n`;
+                }
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `rekap_saweran_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function fetchSyncData() {
+            if (!googleSheetsWebhookUrl || googleSheetsWebhookUrl.includes("YOUR_DEPLOYED_WEBHOOK_URL")) {
+                updateSyncStatusUI(false);
+                return;
+            }
+
+            const syncUrl = `${googleSheetsWebhookUrl}${googleSheetsWebhookUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+
+            fetch(syncUrl)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        updateSyncStatusUI(true, "Terhubung ke Sheet");
+
+                        if (data.settings) {
+                            if (data.settings.dailyLimit) dailyLimit = Number(data.settings.dailyLimit);
+                            if (data.settings.playedToday) playedToday = Number(data.settings.playedToday);
+                            if (data.settings.maxPlaybackDuration) maxPlaybackDuration = Number(data.settings.maxPlaybackDuration);
+                            if (data.settings.adminPassword) adminPassword = data.settings.adminPassword;
+                        }
+
+                        if (data.requests && Array.isArray(data.requests)) {
+                            data.requests.forEach(remoteItem => {
+                                // Skip currently playing song or played songs to avoid queue duplication
+                                if (currentSong && String(remoteItem.id) === String(currentSong.id)) return;
+
+                                const localIndex = queue.findIndex(q => String(q.id) === String(remoteItem.id));
+                                const isInactive = remoteItem.status === 'deleted' || remoteItem.status === 'rejected' || remoteItem.status === 'played';
+
+                                if (localIndex >= 0) {
+                                    if (isInactive) {
+                                        queue.splice(localIndex, 1);
+                                    } else {
+                                        queue[localIndex] = { ...queue[localIndex], ...remoteItem };
+                                    }
+                                } else if (!isInactive) {
+                                    queue.push(remoteItem);
+                                }
+                            });
+
+                            // Sync currently playing song ID across devices if provided
+                            if (data.settings && data.settings.currentSongId) {
+                                const foundSong = data.requests.find(r => String(r.id) === String(data.settings.currentSongId));
+                                if (foundSong && (!currentSong || String(currentSong.id) !== String(foundSong.id))) {
+                                    currentSong = foundSong;
+                                    renderCurrentSong();
+                                }
+                            }
+                        }
+
+                        // Ensure current song is not inside queue list
+                        if (currentSong) {
+                            queue = queue.filter(q => String(q.id) !== String(currentSong.id));
+                        }
+
+                        renderQueue();
+                        renderLeaderboard();
+                        updateQuotaUI();
+                        if (isAdminAuthenticated) renderAdminPanel();
+                    }
+                })
+                .catch(err => {
+                    updateSyncStatusUI(false);
+                });
+        }
+
+        function postToGoogleSheets(payload) {
+            if (!googleSheetsWebhookUrl || googleSheetsWebhookUrl.includes("YOUR_DEPLOYED_WEBHOOK_URL")) return;
+
+            fetch(googleSheetsWebhookUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify(payload)
+            }).catch(err => console.error("Sheet Sync error:", err));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (googleSheetsWebhookUrl && !googleSheetsWebhookUrl.includes("YOUR_DEPLOYED_WEBHOOK_URL")) {
+                updateSyncStatusUI(true, "Terhubung ke Sheet");
+                fetchSyncData();
+            }
+
+            renderCurrentSong();
+            renderQueue();
+            renderLeaderboard();
+            updateQuotaUI();
+            startPlaybackTimer();
+
+            // Modal Escape Listener
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeQrisModal();
+                    closeProofViewerModal();
+                    closeAdminAuthModal();
+                    document.getElementById('adminModal').classList.add('hidden');
+                }
+            });
+
+            // 4-Second Interval Sync Polling
+            syncInterval = setInterval(() => {
+                if (googleSheetsWebhookUrl && !googleSheetsWebhookUrl.includes("YOUR_DEPLOYED_WEBHOOK_URL")) {
+                    fetchSyncData();
+                }
+            }, 4000);
+        });
+    </script>
+</body>
+</html>
